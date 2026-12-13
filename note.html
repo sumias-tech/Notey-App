@@ -1,0 +1,2068 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StudyBloom Notes</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #fff5fa;
+    color: #444;
+}
+
+.editor-header {
+    height: 65px;
+    padding: 0 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: white;
+    border-bottom: 1px solid #eee;
+}
+
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.page-controls {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.icon-btn {
+    min-width: 40px;
+    min-height: 40px;
+    padding: 8px;
+    font-size: 18px;
+}
+
+.page-indicator {
+    min-width: 78px;
+    color: #756575;
+    font-size: 12px;
+    text-align: center;
+}
+
+.save-error {
+    margin: -8px 0 16px;
+    color: #b4234d;
+    font-size: 13px;
+}
+
+.save-error[hidden] {
+    display: none;
+}
+
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+button {
+    cursor: pointer;
+    border: none;
+    border-radius: 9px;
+    padding: 10px 13px;
+    background: #f4e5f0;
+    color: #654b60;
+}
+
+button:hover {
+    opacity: .8;
+}
+
+.save-btn {
+    min-width: 42px;
+    min-height: 40px;
+    padding: 8px;
+    background: #858b96;
+    color: white;
+    font-size: 18px;
+}
+
+.editor-header .save-btn.is-saved {
+    background: #2e9d50;
+    color: white;
+}
+
+.editor-header .save-btn.is-unsaved {
+    background: #858b96;
+    color: white;
+}
+
+.page-controls button:disabled {
+    background: #e2e4e8;
+    color: #8a8f98;
+    cursor: not-allowed;
+    opacity: 1;
+}
+
+.exit-dialog {
+    width: calc(100% - 32px);
+    max-width: 420px;
+    padding: 28px;
+    border: 0;
+    border-radius: 20px;
+    background: white;
+    color: #444;
+    box-shadow: 0 16px 48px #0003;
+}
+
+.exit-dialog::backdrop {
+    background: rgba(81, 70, 83, 0.5);
+}
+
+.exit-dialog h2 {
+    margin: 0 0 10px;
+    color: #c46b9d;
+    font-size: 21px;
+}
+
+.exit-dialog p {
+    margin: 0;
+    color: #756575;
+    line-height: 1.5;
+}
+
+.exit-dialog-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 24px;
+}
+
+.exit-dialog-actions button {
+    padding: 10px 14px;
+}
+
+.exit-stay-btn {
+    background: #f4e5f0;
+    color: #654b60;
+}
+
+.exit-confirm-btn {
+    background: #d98db8;
+    color: white;
+}
+
+.workspace {
+    display: flex;
+    height: calc(100vh - 65px);
+    overflow: hidden;
+}
+
+/* LEFT TOOLS SIDEBAR */
+.left-sidebar {
+    width: 0;
+    overflow: hidden;
+    background: white;
+    transition: width .3s;
+    border-right: 1px solid #eee;
+    flex-shrink: 0;
+}
+
+.left-sidebar.open {
+    width: 250px;
+    padding: 20px;
+    overflow-y: auto;
+}
+
+.sidebar-section {
+    margin-bottom: 25px;
+}
+
+.sidebar-section.panel-box {
+    padding: 14px;
+    border: 1px solid #f0d8e5;
+    border-radius: 14px;
+    background: #fff9fc;
+}
+
+.page-setting-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.page-setting-actions button {
+    flex: 1;
+}
+
+.object-transform-panel {
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid #e8dce5;
+}
+
+.object-transform-panel[hidden] {
+    display: none;
+}
+
+.object-transform-panel h4 {
+    margin: 0 0 8px;
+    font-size: 13px;
+}
+
+.transform-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+}
+
+.transform-grid button {
+    min-height: 36px;
+    padding: 6px;
+}
+
+.object-transform-panel.text-object-selected
+[data-transform-action="move"],
+.object-transform-panel.text-object-selected
+[data-transform-action="scale"] {
+    display: none;
+}
+
+.page-object {
+    display: inline-block;
+    position: relative;
+    max-width: 100%;
+    margin: 5px;
+    vertical-align: middle;
+    transform-origin: center center;
+}
+
+.page-object.selected-object {
+    outline: 2px solid #d98db8;
+    outline-offset: 3px;
+}
+
+.text-page-object {
+    min-width: 120px;
+    min-height: 54px;
+    padding: 24px 8px 8px;
+    white-space: pre-wrap;
+    resize: both;
+    overflow: auto;
+}
+
+.page-object.selected-object.text-page-object,
+.text-page-object:focus {
+    outline: none;
+}
+
+.text-page-object[data-empty="true"]::after {
+    position: absolute;
+    top: 24px;
+    left: 8px;
+    content: "Type here...";
+    color: #aaa;
+    pointer-events: none;
+}
+
+.text-page-object.selected-object::before {
+    position: absolute;
+    top: 2px;
+    right: 4px;
+    width: 30px;
+    height: 18px;
+    border-radius: 4px;
+    background: #f4e5f0;
+    color: #654b60;
+    content: "⠿";
+    line-height: 18px;
+    text-align: center;
+    cursor: move;
+    touch-action: none;
+}
+
+.red-line-setting {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 8px 0;
+    font-size: 13px;
+}
+
+.red-line-setting input {
+    margin: 0;
+}
+
+.sidebar-section h3 {
+    font-size: 15px;
+    color: #c46b9d;
+    margin-bottom: 12px;
+}
+
+.tool-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+}
+
+.tool-grid button {
+    min-height: 42px;
+    font-size: 17px;
+}
+
+.color-picker {
+    width: 100%;
+    height: 38px;
+    border: none;
+    background: none;
+    cursor: pointer;
+}
+
+.sidebar-section select,
+.sidebar-section input[type="number"],
+.sidebar-section input[type="text"] {
+    width: 100%;
+    min-width: 0;
+    margin: 0 0 10px;
+    padding: 9px;
+    border: 1px solid #e3d8e1;
+    border-radius: 8px;
+    background: #fff;
+    color: #444;
+    font: inherit;
+}
+
+.dimension-inputs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+}
+
+.dimension-inputs[hidden],
+.sidebar-action[hidden] {
+    display: none;
+}
+
+.dimension-inputs label {
+    font-size: 11px;
+}
+
+.dimension-inputs input {
+    margin-top: 5px !important;
+}
+
+.sidebar-action {
+    width: 100%;
+    margin-top: 4px;
+    font-size: 13px;
+}
+
+.tool-grid .tool-active {
+    background: #d98db8;
+    color: white;
+}
+
+.tool-settings {
+    display: grid;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.tool-settings label {
+    font-size: 12px;
+}
+
+.tool-settings input[type="color"] {
+    width: 100%;
+    height: 34px;
+}
+
+.tool-settings input[type="range"] {
+    width: 100%;
+}
+
+.sidebar-error {
+    min-height: 16px;
+    color: #b4234d;
+    font-size: 12px;
+}
+
+/* EDITOR AREA */
+.editor-area {
+    flex: 1;
+    min-width: 0;
+    padding: 30px;
+    overflow-y: auto;
+    position: relative;
+}
+
+.paper-sheet {
+    position: relative;
+    width: var(--paper-width, 794px);
+    min-height: var(--paper-height, 1123px);
+    margin: 0 auto 30px;
+    padding: 48px 56px;
+    overflow: visible;
+    border: 1px solid #d5ced4;
+    background-color: #fff;
+    box-shadow: 0 5px 24px #3024381c;
+    color: #333;
+}
+
+.paper-sheet[data-red-line="true"] {
+    background-image: linear-gradient(
+        90deg,
+        transparent 46px,
+        #f0b5b5 47px,
+        transparent 48px
+    );
+}
+
+#noteContent {
+    min-height: max(220px, calc(var(--paper-height, 1123px) - 220px));
+    outline: none;
+    font-size: 17px;
+    line-height: 32px;
+    overflow-wrap: anywhere;
+}
+
+#noteContent:focus {
+    outline: none;
+}
+
+.paper-sheet[data-page-style="lined"] #noteContent {
+    background-image: repeating-linear-gradient(
+        to bottom,
+        transparent 0,
+        transparent 30px,
+        #dbe5f0 31px,
+        transparent 32px
+    );
+}
+
+.paper-sheet[data-page-style="grid"] #noteContent {
+    background-image:
+        linear-gradient(#e1e8f0 1px, transparent 1px),
+        linear-gradient(90deg, #e1e8f0 1px, transparent 1px);
+    background-size: 20px 20px;
+}
+
+.paper-sheet[data-page-style="dotted"] #noteContent {
+    background-image: radial-gradient(#cfd9e5 1px, transparent 1px);
+    background-size: 18px 18px;
+}
+
+.paper-sheet[data-page-style="blank"] #noteContent {
+    line-height: 1.6;
+}
+
+.ink-canvas {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    touch-action: none;
+}
+
+.ink-canvas[data-tool="pen"],
+.ink-canvas[data-tool="pencil"] {
+    cursor: crosshair;
+}
+
+.ink-canvas[data-tool="brush"],
+.ink-canvas[data-tool="glitter"],
+.ink-canvas[data-tool="eraser"] {
+    cursor: cell;
+}
+
+/* SIDE TOGGLE BUTTONS */
+.toggle-left,
+.toggle-right {
+    position: fixed;
+    top: 50%;
+    z-index: 10;
+    background: #d98db8;
+    color: white;
+    font-size: 20px;
+    padding: 13px 9px;
+    border-radius: 0 10px 10px 0;
+}
+
+.toggle-left {
+    left: 0;
+}
+
+.toggle-right {
+    right: 0;
+    border-radius: 10px 0 0 10px;
+}
+
+/* RIGHT AI SIDEBAR */
+.right-sidebar {
+    width: 0;
+    overflow: hidden;
+    background: white;
+    border-left: 1px solid #eee;
+    transition: width .3s;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.right-sidebar.open {
+    width: 320px;
+}
+
+.ai-header {
+    padding: 20px;
+    color: #9b69b7;
+    border-bottom: 1px solid #eee;
+    min-width: 280px;
+}
+
+.ai-messages {
+    flex: 1;
+    padding: 15px;
+    overflow-y: auto;
+    min-width: 280px;
+}
+
+.ai-message {
+    background: #f5eafa;
+    padding: 12px;
+    border-radius: 12px;
+    margin-bottom: 12px;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.user-message {
+    background: #e8f3ff;
+}
+
+.ai-input-area {
+    display: flex;
+    gap: 7px;
+    padding: 12px;
+    min-width: 280px;
+}
+
+.ai-input-area input {
+    flex: 1;
+    min-width: 0;
+    padding: 11px;
+    border: 1px solid #ddd;
+    border-radius: 9px;
+}
+
+@media(max-width: 650px) {
+    .editor-header {
+        padding: 0 10px;
+    }
+
+    .header-actions,
+    .page-controls {
+        gap: 4px;
+    }
+
+    .icon-btn {
+        min-width: 30px;
+        min-height: 36px;
+        padding: 6px;
+    }
+
+    .page-indicator {
+        min-width: 54px;
+        font-size: 10px;
+    }
+
+    .header-actions {
+        gap: 3px;
+    }
+
+    .save-btn {
+        min-width: 36px;
+        min-height: 36px;
+    }
+
+    .editor-area {
+        padding: 20px 15px;
+    }
+
+    .paper-sheet {
+        margin-left: 0;
+        margin-right: 0;
+        padding: 36px 32px;
+    }
+
+    .left-sidebar.open {
+        position: fixed;
+        left: 0;
+        top: 65px;
+        bottom: 0;
+        z-index: 20;
+        box-shadow: 5px 0 20px #0002;
+    }
+
+    .right-sidebar.open {
+        position: fixed;
+        right: 0;
+        top: 65px;
+        bottom: 0;
+        z-index: 20;
+        box-shadow: -5px 0 20px #0002;
+    }
+
+}
+
+/* PROFESSIONAL THEME */
+body.professional {
+    background: #f3f5f8;
+    color: #263449;
+}
+
+body.professional .left-sidebar,
+body.professional .right-sidebar,
+body.professional .editor-header {
+    background: white;
+}
+
+body.professional .toggle-left,
+body.professional .toggle-right,
+body.professional .save-btn {
+    background: #315b91;
+    color: white;
+}
+
+body.professional .sidebar-section h3 {
+    color: #315b91;
+}
+
+body.professional .paper-sheet {
+    border-color: #d8dee8;
+}
+
+body.professional .sidebar-section.panel-box {
+    border-color: #d5dfeb;
+    background: #f7f9fc;
+}
+
+body.professional .object-transform-panel {
+    border-color: #d5dfeb;
+}
+
+body.professional .page-object.selected-object {
+    outline-color: #315b91;
+}
+
+body.professional .sidebar-section select,
+body.professional .sidebar-section input[type="number"],
+body.professional .sidebar-section input[type="text"] {
+    border-color: #cbd5e1;
+    background: #f4f6f9;
+    color: #263449;
+}
+
+body.professional .tool-grid .tool-active {
+    background: #315b91;
+}
+
+body.professional .sidebar-error {
+    color: #b42318;
+}
+
+body.professional .exit-dialog {
+    background: white;
+    color: #263449;
+}
+
+body.professional .exit-dialog h2 {
+    color: #315b91;
+}
+
+body.professional .exit-dialog p {
+    color: #526174;
+}
+
+body.professional .exit-dialog::backdrop {
+    background: rgba(38, 52, 73, 0.5);
+}
+
+body.professional .exit-stay-btn {
+    background: #eaf1fa;
+    color: #315b91;
+}
+
+body.professional .exit-confirm-btn {
+    background: #315b91;
+    color: white;
+}
+
+/* DARK THEME */
+body.dark {
+    background: #1e2533;
+    color: #f3f4f8;
+}
+
+body.dark .left-sidebar,
+body.dark .right-sidebar,
+body.dark .editor-header {
+    background: #292f40;
+    border-color: #41495d;
+}
+
+body.dark button {
+    background: #41465c;
+    color: white;
+}
+
+body.dark .toggle-left,
+body.dark .toggle-right,
+body.dark .save-btn {
+    background: #8b70b5;
+}
+
+body.dark .sidebar-section h3 {
+    color: #e5c6f4;
+}
+
+body.dark .ai-message {
+    background: #41465c;
+    color: white;
+}
+
+body.dark .user-message {
+    background: #354b68;
+}
+
+body.dark input {
+    background: #1e2533;
+    color: white;
+    border-color: #41495d;
+}
+
+body.dark .sidebar-section select,
+body.dark .sidebar-section input[type="number"],
+body.dark .sidebar-section input[type="text"] {
+    border-color: #41495d;
+    background: #1e2533;
+    color: #f3f4f8;
+}
+
+body.dark .paper-sheet {
+    border-color: #d6d1d8;
+    background-color: #fff;
+    color: #333;
+}
+
+body.dark #noteContent {
+    color: #333;
+}
+
+body.dark .save-error {
+    color: #b4234d;
+}
+
+body.dark .tool-grid .tool-active {
+    background: #8b70b5;
+}
+
+body.dark .sidebar-error {
+    color: #ff9aae;
+}
+
+body.dark .sidebar-section.panel-box {
+    border-color: #41495d;
+    background: #252b3a;
+}
+
+body.dark .object-transform-panel {
+    border-color: #41495d;
+}
+
+body.dark .text-page-object {
+    border-color: #b7a9bd;
+}
+
+body.dark .page-object.selected-object {
+    outline-color: #c9a7e8;
+}
+
+body.dark .page-indicator {
+    color: #c3c5d5;
+}
+
+body.dark .save-status {
+    color: #c3c5d5;
+}
+
+body.dark .exit-dialog {
+    background: #292f40;
+    color: #f3f4f8;
+}
+
+body.dark .exit-dialog h2 {
+    color: #e5c6f4;
+}
+
+body.dark .exit-dialog p {
+    color: #c3c5d5;
+}
+
+body.dark .exit-dialog::backdrop {
+    background: rgba(0, 0, 0, 0.7);
+}
+
+body.dark .exit-stay-btn {
+    background: #41465c;
+    color: white;
+}
+
+body.dark .exit-confirm-btn {
+    background: #8b70b5;
+    color: white;
+}
+</style>
+</head>
+
+<body>
+
+<header class="editor-header">
+    <button onclick="confirmExit()">← Home</button>
+
+    <div class="header-actions">
+        <div class="page-controls">
+            <button class="icon-btn" id="previousPageButton"
+                    onclick="changePage(-1)" aria-label="Previous page"
+                    title="Previous page">‹</button>
+            <span class="page-indicator" id="pageIndicator">Page 1 of 1</span>
+            <button class="icon-btn" id="nextPageButton"
+                    onclick="changePage(1)" aria-label="Next page"
+                    title="Next page">›</button>
+            <button class="icon-btn" onclick="addPage()"
+                    aria-label="Add page" title="Add page">＋</button>
+        </div>
+        <button class="save-btn is-unsaved" id="saveButton"
+                onclick="saveNote()" aria-label="Save note"
+                title="Save note">💾</button>
+        <span id="saveStatus" class="visually-hidden" aria-live="polite">
+            Unsaved changes
+        </span>
+    </div>
+</header>
+
+<dialog class="exit-dialog" id="exitDialog"
+        aria-labelledby="exitDialogTitle"
+        aria-describedby="exitDialogMessage">
+    <h2 id="exitDialogTitle">Are you sure you want to quit?</h2>
+    <p id="exitDialogMessage"></p>
+    <div class="exit-dialog-actions">
+        <button class="exit-stay-btn" type="button" onclick="cancelExit()">
+            No, stay
+        </button>
+        <button class="exit-confirm-btn" type="button" onclick="exitToHome()">
+            Yes, quit
+        </button>
+    </div>
+</dialog>
+
+<div class="workspace">
+
+    <!-- LEFT TOOLS SIDEBAR -->
+    <aside class="left-sidebar" id="leftSidebar">
+
+        <div class="sidebar-section panel-box">
+            <h3>📄 Page Setup</h3>
+            <label for="pageSizeSelect">Page size</label>
+            <select id="pageSizeSelect" onchange="changePageSize(this.value)">
+                <option value="a4">A4</option>
+                <option value="letter">Letter</option>
+                <option value="a5">A5</option>
+                <option value="custom">Custom</option>
+            </select>
+            <div class="dimension-inputs" id="customPageSize" hidden>
+                <label>Width (mm)
+                    <input id="customPageWidth" type="number" min="80" max="500" value="210">
+                </label>
+                <label>Height (mm)
+                    <input id="customPageHeight" type="number" min="100" max="700" value="297">
+                </label>
+            </div>
+            <p class="sidebar-error" id="pageSizeError" aria-live="polite"></p>
+
+            <label for="pageStyleSelect">Page style</label>
+            <select id="pageStyleSelect" onchange="changePageStyle(this.value)">
+                <option value="lined">Lined paper</option>
+                <option value="grid">Grid paper</option>
+                <option value="dotted">Dotted paper</option>
+                <option value="blank" selected>Blank paper</option>
+            </select>
+            <label class="red-line-setting" for="redLineToggle">
+                <input id="redLineToggle" type="checkbox"
+                       onchange="changeRedLine(this.checked)">
+                Red margin line
+            </label>
+            <div class="page-setting-actions">
+                <button type="button" onclick="confirmPageSettings()">Confirm</button>
+                <button type="button" onclick="resetPageSettings()">Reset</button>
+            </div>
+        </div>
+
+        <div class="sidebar-section panel-box">
+            <h3>🔤 Text Editing</h3>
+            <button class="sidebar-action" id="toolText" aria-pressed="true"
+                    onclick="setDrawingTool('text')">
+                Text / Select
+            </button>
+            <button class="sidebar-action" onclick="addText()">
+                Add text
+            </button>
+            <label for="fontFamilySelect">Font style</label>
+            <select id="fontFamilySelect" onchange="formatFont('fontName', this.value)">
+                <option value="Arial">Arial</option>
+                <option value="Georgia">Georgia</option>
+                <option value="Times New Roman">Times New Roman</option>
+                <option value="Verdana">Verdana</option>
+                <option value="Courier New">Courier New</option>
+            </select>
+            <label for="fontSizeSelect">Font size</label>
+            <select id="fontSizeSelect" onchange="formatFontSize(this.value)">
+                <option value="2">Small</option>
+                <option value="3" selected>Normal</option>
+                <option value="4">Large</option>
+                <option value="5">Extra large</option>
+                <option value="6">Heading</option>
+            </select>
+            <div class="tool-grid">
+                <button title="Bold" onclick="format('bold')"><b>B</b></button>
+                <button title="Italic" onclick="format('italic')"><i>I</i></button>
+                <button title="Underline" onclick="format('underline')"><u>U</u></button>
+                <button title="Bulleted list" onclick="format('insertUnorderedList')">☷</button>
+                <button title="Align left" onclick="format('justifyLeft')">≡</button>
+                <button title="Align center" onclick="format('justifyCenter')">☰</button>
+            </div>
+
+            <h3>🎨 Text Colour</h3>
+            <input class="color-picker" id="textColor" type="color"
+                   onchange="formatColor('foreColor', this.value)">
+            <h3>🖍️ Highlight Colour</h3>
+            <input class="color-picker" id="highlightColor" type="color"
+                   value="#fff09a"
+                   onchange="formatColor('hiliteColor', this.value)">
+
+            <div class="object-transform-panel" id="objectTransformPanel" hidden>
+                <h4>Selected object</h4>
+                <div class="transform-grid">
+                    <button data-transform-action="move" title="Move up" aria-label="Move up"
+                            onclick="transformSelectedObject('up')">↑</button>
+                    <button data-transform-action="move" title="Move right" aria-label="Move right"
+                            onclick="transformSelectedObject('right')">→</button>
+                    <button data-transform-action="move" title="Move left" aria-label="Move left"
+                            onclick="transformSelectedObject('left')">←</button>
+                    <button data-transform-action="move" title="Move down" aria-label="Move down"
+                            onclick="transformSelectedObject('down')">↓</button>
+                    <button data-transform-action="scale" title="Scale down" aria-label="Scale down"
+                            onclick="transformSelectedObject('scale-down')">−</button>
+                    <button data-transform-action="scale" title="Scale up" aria-label="Scale up"
+                            onclick="transformSelectedObject('scale-up')">＋</button>
+                    <button title="Rotate counterclockwise" aria-label="Rotate counterclockwise"
+                            onclick="transformSelectedObject('rotate-left')">⟲</button>
+                    <button title="Rotate clockwise" aria-label="Rotate clockwise"
+                            onclick="transformSelectedObject('rotate-right')">⟳</button>
+                    <button title="Reset object transform" aria-label="Reset object transform"
+                            onclick="transformSelectedObject('reset')">↺</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="sidebar-section">
+            <h3>🖌️ Drawing Tools</h3>
+            <div class="tool-grid">
+                <button id="toolPen" title="Pen" aria-label="Pen"
+                        onclick="setDrawingTool('pen')" aria-pressed="false">🖊️</button>
+                <button id="toolEraser" title="Eraser" aria-label="Eraser"
+                        onclick="setDrawingTool('eraser')" aria-pressed="false">🧽</button>
+                <button id="toolPencil" title="Pencil" aria-label="Pencil"
+                        onclick="setDrawingTool('pencil')" aria-pressed="false">✏️</button>
+                <button id="toolBrush" title="Brush" aria-label="Brush"
+                        onclick="setDrawingTool('brush')" aria-pressed="false">🖌️</button>
+                <button id="toolGlitter" title="Glitter brush" aria-label="Glitter brush"
+                        onclick="setDrawingTool('glitter')" aria-pressed="false">✨</button>
+            </div>
+            <div class="tool-settings">
+                <label for="inkColor">Ink colour</label>
+                <input id="inkColor" type="color" value="#252525">
+                <label for="inkSize">Brush size</label>
+                <input id="inkSize" type="range" min="1" max="20" value="3">
+            </div>
+        </div>
+
+        <div class="sidebar-section">
+            <h3>😊 Emojis</h3>
+            <div class="tool-grid">
+                <button onclick="addEmoji('🌸')">🌸</button>
+                <button onclick="addEmoji('✨')">✨</button>
+                <button onclick="addEmoji('💗')">💗</button>
+                <button onclick="addEmoji('📚')">📚</button>
+                <button onclick="addEmoji('⭐')">⭐</button>
+                <button onclick="addEmoji('🎯')">🎯</button>
+            </div>
+        </div>
+
+        <div class="sidebar-section">
+            <h3>📦 Insert Elements</h3>
+            <div class="tool-grid">
+                <button onclick="insertGrid()">▦ Grid</button>
+                <button onclick="insertTable()">▤ Table</button>
+                <button title="Rectangle" aria-label="Rectangle" onclick="insertShape('rectangle')">▭</button>
+                <button title="Circle" aria-label="Circle" onclick="insertShape('circle')">◯</button>
+                <button title="Line" aria-label="Line" onclick="insertShape('line')">━</button>
+                <button title="Arrow" aria-label="Arrow" onclick="insertShape('arrow')">➜</button>
+                <button onclick="document.getElementById('imageUpload').click()">🖼️ Image</button>
+            </div>
+            <input type="file" id="imageUpload"
+                   accept="image/*" hidden onchange="insertImage(event)">
+        </div>
+
+    </aside>
+
+    <!-- LEFT TOGGLE -->
+    <button class="toggle-left" onclick="toggleLeft()">›</button>
+
+    <!-- NOTE EDITOR -->
+    <main class="editor-area">
+        <div class="paper-sheet" id="paperSheet" data-page-style="blank">
+            <input id="noteTitle" type="hidden">
+
+            <p class="save-error" id="saveError" role="alert" hidden></p>
+            <div id="noteContent" contenteditable="true"></div>
+            <canvas class="ink-canvas" id="inkCanvas" aria-hidden="true"></canvas>
+        </div>
+
+    </main>
+
+    <!-- RIGHT TOGGLE -->
+    <button class="toggle-right" onclick="toggleRight()">‹</button>
+
+    <!-- AI CHAT SIDEBAR -->
+    <aside class="right-sidebar" id="rightSidebar">
+
+        <div class="ai-header">
+            <h3>🤖 AI Study Buddy</h3>
+            <p>Ask questions about your studies!</p>
+        </div>
+
+        <div class="ai-messages" id="aiMessages">
+            <div class="ai-message">
+                Hi! 👋 I'm your StudyBuddy. What are you learning today?
+            </div>
+        </div>
+
+        <div class="ai-input-area">
+            <input id="aiInput" placeholder="Ask something..."
+                   onkeydown="if(event.key==='Enter') sendMessage()">
+            <button onclick="sendMessage()">➤</button>
+        </div>
+
+    </aside>
+
+</div>
+
+<script>
+// Load saved theme
+const savedTheme = localStorage.getItem("studyBloomTheme") || "pastel";
+if (savedTheme === "professional" || savedTheme === "dark") {
+    document.body.classList.add(savedTheme);
+}
+
+// Load note title from home page
+const params = new URLSearchParams(window.location.search);
+const requestedTitle = params.get("title") || "";
+let originalTitle = "";
+let notePages = [""];
+let noteDrawings = [[]];
+let currentPage = 0;
+let openedExistingNote = false;
+let noteLoadFailed = false;
+let pageSettings = {
+    size: "a4",
+    widthMm: 210,
+    heightMm: 297,
+    style: "blank",
+    redLine: false
+};
+let pendingPageSettings = { ...pageSettings };
+let currentDrawingTool = "text";
+let activeStroke = null;
+let shapeCounter = 0;
+let selectedPageObject = null;
+let pageObjectDrag = null;
+let pageObjectResize = null;
+let savedEditorRange = null;
+
+try {
+    const savedNotes = JSON.parse(localStorage.getItem("studyBloomNotes") || "[]");
+    if (!Array.isArray(savedNotes)) {
+        throw new Error("Saved notes have an invalid format.");
+    }
+
+    const existingNote = savedNotes.find(note =>
+        note && typeof note.title === "string" &&
+        note.title.trim().toLowerCase() === requestedTitle.trim().toLowerCase()
+    );
+
+    if (existingNote) {
+        originalTitle = existingNote.title;
+        document.getElementById("noteTitle").value = existingNote.title;
+        if (Array.isArray(existingNote.pages)) {
+            if (existingNote.pages.some(page => typeof page !== "string")) {
+                throw new Error("Saved note pages have an invalid format.");
+            }
+            notePages = existingNote.pages.length ? existingNote.pages.slice() : [""];
+        } else {
+            notePages = [
+                typeof existingNote.content === "string" ? existingNote.content : ""
+            ];
+        }
+
+        if (Array.isArray(existingNote.drawings) &&
+            existingNote.drawings.every(pageDrawings => Array.isArray(pageDrawings))) {
+            noteDrawings = existingNote.drawings.map(pageDrawings => pageDrawings.slice());
+        } else {
+            noteDrawings = notePages.map(() => []);
+        }
+        while (noteDrawings.length < notePages.length) {
+            noteDrawings.push([]);
+        }
+        noteDrawings.length = notePages.length;
+
+        if (existingNote.pageSettings &&
+            Number.isFinite(Number(existingNote.pageSettings.widthMm)) &&
+            Number.isFinite(Number(existingNote.pageSettings.heightMm))) {
+            pageSettings = {
+                size: existingNote.pageSettings.size || "custom",
+                widthMm: Number(existingNote.pageSettings.widthMm),
+                heightMm: Number(existingNote.pageSettings.heightMm),
+                style: ["lined", "grid", "dotted", "blank"].includes(existingNote.pageSettings.style)
+                    ? existingNote.pageSettings.style
+                    : "blank",
+                redLine: existingNote.pageSettings.redLine === true
+            };
+        }
+
+        const savedPage = Number(existingNote.currentPage);
+        currentPage = Number.isInteger(savedPage) &&
+            savedPage >= 0 && savedPage < notePages.length ? savedPage : 0;
+        openedExistingNote = true;
+    } else {
+        document.getElementById("noteTitle").value = requestedTitle;
+    }
+} catch (storageError) {
+    console.error("Unable to load the saved note.", storageError);
+    noteLoadFailed = true;
+    document.getElementById("noteTitle").value = requestedTitle;
+}
+
+document.getElementById("noteContent").innerHTML = notePages[currentPage];
+updatePageControls();
+applyPageSettings();
+setDrawingTool("text");
+setSaveState(openedExistingNote);
+if (noteLoadFailed) {
+    showSaveError("Could not load this note's saved data.");
+}
+
+// Sidebar controls
+function toggleLeft() {
+    document.getElementById("leftSidebar").classList.toggle("open");
+}
+
+function toggleRight() {
+    document.getElementById("rightSidebar").classList.toggle("open");
+}
+
+function showSaveError(message) {
+    const error = document.getElementById("saveError");
+    error.textContent = message;
+    error.hidden = false;
+}
+
+function clearSaveError() {
+    const error = document.getElementById("saveError");
+    error.textContent = "";
+    error.hidden = true;
+}
+
+function applyPageSettings() {
+    const paper = document.getElementById("paperSheet");
+    const pixelsPerMillimeter = 96 / 25.4;
+    const width = Math.round(pageSettings.widthMm * pixelsPerMillimeter);
+    const height = Math.round(pageSettings.heightMm * pixelsPerMillimeter);
+
+    paper.style.setProperty("--paper-width", width + "px");
+    paper.style.setProperty("--paper-height", height + "px");
+    paper.dataset.pageStyle = pageSettings.style;
+    paper.dataset.redLine = String(pageSettings.redLine === true);
+    pendingPageSettings = { ...pageSettings };
+    renderPageSettingsControls();
+    resizeInkCanvas();
+}
+
+function renderPageSettingsControls() {
+    document.getElementById("pageSizeSelect").value = pendingPageSettings.size;
+    const isCustomSize = pendingPageSettings.size === "custom";
+    document.getElementById("customPageSize").hidden = !isCustomSize;
+    document.getElementById("customPageWidth").value = pendingPageSettings.widthMm;
+    document.getElementById("customPageHeight").value = pendingPageSettings.heightMm;
+    document.getElementById("pageStyleSelect").value = pendingPageSettings.style;
+    document.getElementById("redLineToggle").checked = pendingPageSettings.redLine === true;
+}
+
+function changePageSize(size) {
+    const presets = {
+        a4: { widthMm: 210, heightMm: 297 },
+        letter: { widthMm: 216, heightMm: 279 },
+        a5: { widthMm: 148, heightMm: 210 }
+    };
+
+    document.getElementById("pageSizeError").textContent = "";
+    if (size === "custom") {
+        pendingPageSettings = { ...pendingPageSettings, size };
+    } else {
+        const preset = presets[size];
+        if (!preset) {
+            return;
+        }
+
+        pendingPageSettings = {
+            ...pendingPageSettings,
+            size,
+            widthMm: preset.widthMm,
+            heightMm: preset.heightMm
+        };
+    }
+
+    renderPageSettingsControls();
+}
+
+function confirmPageSettings() {
+    const size = document.getElementById("pageSizeSelect").value;
+    const error = document.getElementById("pageSizeError");
+    const nextSettings = { ...pendingPageSettings, size };
+
+    if (size === "custom") {
+        nextSettings.widthMm = Number(document.getElementById("customPageWidth").value);
+        nextSettings.heightMm = Number(document.getElementById("customPageHeight").value);
+        if (!Number.isFinite(nextSettings.widthMm) ||
+            nextSettings.widthMm < 80 || nextSettings.widthMm > 500 ||
+            !Number.isFinite(nextSettings.heightMm) ||
+            nextSettings.heightMm < 100 || nextSettings.heightMm > 700) {
+            error.textContent = "Width must be 80-500 mm and height 100-700 mm.";
+            return;
+        }
+    }
+
+    error.textContent = "";
+    pageSettings = nextSettings;
+    applyPageSettings();
+    markUnsaved();
+}
+
+function resetPageSettings() {
+    pageSettings = {
+        size: "a4",
+        widthMm: 210,
+        heightMm: 297,
+        style: "blank",
+        redLine: false
+    };
+    document.getElementById("pageSizeError").textContent = "";
+    applyPageSettings();
+    markUnsaved();
+}
+
+function changePageStyle(style) {
+    if (!["lined", "grid", "dotted", "blank"].includes(style)) {
+        return;
+    }
+
+    pendingPageSettings.style = style;
+}
+
+function changeRedLine(enabled) {
+    pendingPageSettings.redLine = enabled;
+}
+
+function resizeInkCanvas() {
+    const canvas = document.getElementById("inkCanvas");
+    const rect = canvas.getBoundingClientRect();
+    const ratio = window.devicePixelRatio || 1;
+    canvas.width = Math.max(1, Math.round(rect.width * ratio));
+    canvas.height = Math.max(1, Math.round(rect.height * ratio));
+
+    const context = canvas.getContext("2d");
+    context.setTransform(ratio, 0, 0, ratio, 0, 0);
+    renderPageDrawings();
+}
+
+function drawInkSegment(context, stroke, index) {
+    const point = stroke.points[index];
+    context.save();
+    context.globalCompositeOperation =
+        stroke.tool === "eraser" ? "destination-out" : "source-over";
+    context.globalAlpha = stroke.tool === "pencil" ? 0.55 : 1;
+    context.lineCap = "round";
+    context.lineJoin = "round";
+    context.strokeStyle = stroke.color || "#252525";
+    context.fillStyle = stroke.color || "#252525";
+    context.lineWidth = Math.max(1, Number(stroke.size) || 1) *
+        (stroke.tool === "eraser" ? 4 : stroke.tool === "brush" ? 3 : 1);
+    context.beginPath();
+
+    if (index === 0) {
+        context.arc(point.x, point.y, Math.max(1, context.lineWidth / 2),
+            0, Math.PI * 2);
+        context.fill();
+    } else {
+        const previousPoint = stroke.points[index - 1];
+        context.moveTo(previousPoint.x, previousPoint.y);
+        context.lineTo(point.x, point.y);
+        context.stroke();
+    }
+
+    if (stroke.tool === "glitter" && index % 3 === 0) {
+        context.globalAlpha = 0.8;
+        context.beginPath();
+        context.arc(
+            point.x + Math.sin(index * 17) * 5,
+            point.y + Math.cos(index * 13) * 5,
+            1.6,
+            0,
+            Math.PI * 2
+        );
+        context.fill();
+    }
+    context.restore();
+}
+
+function renderPageDrawings() {
+    const canvas = document.getElementById("inkCanvas");
+    if (!canvas) {
+        return;
+    }
+
+    const context = canvas.getContext("2d");
+    const ratio = window.devicePixelRatio || 1;
+    context.clearRect(0, 0, canvas.width / ratio, canvas.height / ratio);
+    const strokes = noteDrawings[currentPage] || [];
+
+    strokes.forEach(stroke => {
+        if (!stroke || !Array.isArray(stroke.points) || !stroke.points.length) {
+            return;
+        }
+
+        stroke.points.forEach((point, index) => {
+            if (point && Number.isFinite(point.x) && Number.isFinite(point.y)) {
+                drawInkSegment(context, stroke, index);
+            }
+        });
+    });
+}
+
+function setDrawingTool(tool) {
+    currentDrawingTool = tool;
+    const isTextTool = tool === "text";
+    const noteContent = document.getElementById("noteContent");
+    const canvas = document.getElementById("inkCanvas");
+
+    noteContent.contentEditable = isTextTool ? "true" : "false";
+    canvas.dataset.tool = tool;
+    canvas.style.pointerEvents = isTextTool ? "none" : "auto";
+    activeStroke = null;
+
+    const toolButtons = {
+        text: "toolText",
+        pen: "toolPen",
+        eraser: "toolEraser",
+        pencil: "toolPencil",
+        brush: "toolBrush",
+        glitter: "toolGlitter"
+    };
+    Object.keys(toolButtons).forEach(name => {
+        const button = document.getElementById(toolButtons[name]);
+        const active = name === tool;
+        button.classList.toggle("tool-active", active);
+        button.setAttribute("aria-pressed", String(active));
+    });
+
+    if (isTextTool) {
+        noteContent.focus();
+    }
+}
+
+function inkPoint(event) {
+    const rect = event.currentTarget.getBoundingClientRect();
+    return { x: event.clientX - rect.left, y: event.clientY - rect.top };
+}
+
+function startInkStroke(event) {
+    if (currentDrawingTool === "text") {
+        return;
+    }
+
+    event.preventDefault();
+    const color = document.getElementById("inkColor").value;
+    const size = Number(document.getElementById("inkSize").value);
+    activeStroke = {
+        tool: currentDrawingTool,
+        color,
+        size,
+        points: [inkPoint(event)]
+    };
+    noteDrawings[currentPage].push(activeStroke);
+    event.currentTarget.setPointerCapture(event.pointerId);
+    drawInkSegment(event.currentTarget.getContext("2d"), activeStroke, 0);
+    markUnsaved();
+}
+
+function continueInkStroke(event) {
+    if (!activeStroke) {
+        return;
+    }
+
+    activeStroke.points.push(inkPoint(event));
+    drawInkSegment(event.currentTarget.getContext("2d"), activeStroke,
+        activeStroke.points.length - 1);
+}
+
+function finishInkStroke() {
+    activeStroke = null;
+}
+
+function addPageObject(content, type, editable) {
+    const object = document.createElement("div");
+    object.className = "page-object " + type + "-page-object";
+    object.dataset.objectType = type;
+    object.dataset.x = "0";
+    object.dataset.y = "0";
+    object.dataset.scale = "1";
+    object.dataset.rotation = "0";
+    object.contentEditable = editable ? "true" : "false";
+    object.appendChild(content);
+    document.getElementById("noteContent").appendChild(object);
+    selectPageObject(object);
+    saveCurrentPage();
+    markUnsaved();
+    return object;
+}
+
+function selectPageObject(object) {
+    if (selectedPageObject) {
+        selectedPageObject.classList.remove("selected-object");
+    }
+
+    selectedPageObject = object;
+    const panel = document.getElementById("objectTransformPanel");
+    panel.hidden = !object;
+    panel.classList.toggle(
+        "text-object-selected",
+        Boolean(object && object.classList.contains("text-page-object"))
+    );
+    if (object) {
+        object.classList.add("selected-object");
+    }
+}
+
+function applyObjectTransform(object) {
+    const x = Number(object.dataset.x) || 0;
+    const y = Number(object.dataset.y) || 0;
+    const scale = Number(object.dataset.scale) || 1;
+    const rotation = Number(object.dataset.rotation) || 0;
+    object.style.transform =
+        "translate(" + x + "px, " + y + "px) rotate(" + rotation + "deg) scale(" + scale + ")";
+}
+
+function transformSelectedObject(action) {
+    if (!selectedPageObject) {
+        return;
+    }
+
+    const object = selectedPageObject;
+    let x = Number(object.dataset.x) || 0;
+    let y = Number(object.dataset.y) || 0;
+    let scale = Number(object.dataset.scale) || 1;
+    let rotation = Number(object.dataset.rotation) || 0;
+
+    if (action === "up") y -= 10;
+    if (action === "down") y += 10;
+    if (action === "left") x -= 10;
+    if (action === "right") x += 10;
+    if (action === "scale-up") scale = Math.min(3, scale + 0.1);
+    if (action === "scale-down") scale = Math.max(0.3, scale - 0.1);
+    if (action === "rotate-left") rotation -= 15;
+    if (action === "rotate-right") rotation += 15;
+    if (action === "reset") {
+        x = 0;
+        y = 0;
+        scale = 1;
+        rotation = 0;
+    }
+
+    object.dataset.x = x;
+    object.dataset.y = y;
+    object.dataset.scale = scale;
+    object.dataset.rotation = rotation;
+    applyObjectTransform(object);
+    saveCurrentPage();
+    markUnsaved();
+}
+
+function startPageObjectMove(event) {
+    const object = event.target.closest(".text-page-object");
+    if (event.button !== 0 || !object || !object.classList.contains("selected-object")) {
+        return;
+    }
+
+    const rect = object.getBoundingClientRect();
+    if (event.clientX < rect.right - 38 || event.clientY > rect.top + 22) {
+        return;
+    }
+
+    event.preventDefault();
+    pageObjectDrag = {
+        object,
+        pointerId: event.pointerId,
+        startX: event.clientX,
+        startY: event.clientY,
+        x: Number(object.dataset.x) || 0,
+        y: Number(object.dataset.y) || 0
+    };
+    object.setPointerCapture(event.pointerId);
+}
+
+function movePageObject(event) {
+    if (!pageObjectDrag || pageObjectDrag.pointerId !== event.pointerId) {
+        return;
+    }
+
+    const object = pageObjectDrag.object;
+    object.dataset.x = pageObjectDrag.x + event.clientX - pageObjectDrag.startX;
+    object.dataset.y = pageObjectDrag.y + event.clientY - pageObjectDrag.startY;
+    applyObjectTransform(object);
+}
+
+function finishPageObjectMove(event) {
+    if (!pageObjectDrag || pageObjectDrag.pointerId !== event.pointerId) {
+        return;
+    }
+
+    pageObjectDrag = null;
+    saveCurrentPage();
+    markUnsaved();
+}
+
+function startPageObjectResize(event) {
+    const object = event.target.closest(".text-page-object");
+    if (event.button !== 0 || !object || !object.classList.contains("selected-object")) {
+        return;
+    }
+
+    const rect = object.getBoundingClientRect();
+    if (event.clientX < rect.right - 18 || event.clientY < rect.bottom - 18) {
+        return;
+    }
+
+    pageObjectResize = {
+        object,
+        pointerId: event.pointerId,
+        width: rect.width,
+        height: rect.height
+    };
+}
+
+function finishPageObjectResize(event) {
+    if (!pageObjectResize || pageObjectResize.pointerId !== event.pointerId) {
+        return;
+    }
+
+    const { object, width, height } = pageObjectResize;
+    pageObjectResize = null;
+    const rect = object.getBoundingClientRect();
+    if (Math.abs(rect.width - width) > 1 || Math.abs(rect.height - height) > 1) {
+        saveCurrentPage();
+        markUnsaved();
+    }
+}
+
+function rememberEditorSelection() {
+    const noteContent = document.getElementById("noteContent");
+    const selection = window.getSelection();
+    if (!selection || !selection.rangeCount) {
+        return;
+    }
+
+    const range = selection.getRangeAt(0);
+    if (!range.collapsed && noteContent.contains(range.commonAncestorContainer)) {
+        savedEditorRange = range.cloneRange();
+    }
+}
+
+function restoreEditorSelection() {
+    const noteContent = document.getElementById("noteContent");
+    noteContent.focus();
+    if (!savedEditorRange ||
+        !noteContent.contains(savedEditorRange.commonAncestorContainer)) {
+        return false;
+    }
+
+    const selection = window.getSelection();
+    if (!selection) {
+        return false;
+    }
+    selection.removeAllRanges();
+    selection.addRange(savedEditorRange.cloneRange());
+    return true;
+}
+
+function highlightSelectedText(color) {
+    const selection = window.getSelection();
+    if (!selection || !selection.rangeCount) {
+        return false;
+    }
+
+    const range = selection.getRangeAt(0);
+    const noteContent = document.getElementById("noteContent");
+    if (range.collapsed || !noteContent.contains(range.commonAncestorContainer)) {
+        return false;
+    }
+
+    const highlight = document.createElement("span");
+    highlight.style.backgroundColor = color;
+    highlight.appendChild(range.extractContents());
+    range.insertNode(highlight);
+
+    const updatedRange = document.createRange();
+    updatedRange.selectNodeContents(highlight);
+    selection.removeAllRanges();
+    selection.addRange(updatedRange);
+    savedEditorRange = updatedRange.cloneRange();
+    return true;
+}
+
+// Text formatting
+function format(command) {
+    setDrawingTool("text");
+    restoreEditorSelection();
+    document.execCommand(command, false, null);
+    rememberEditorSelection();
+    saveCurrentPage();
+    markUnsaved();
+}
+
+function formatColor(command, color) {
+    setDrawingTool("text");
+    restoreEditorSelection();
+    if (command === "hiliteColor" && !highlightSelectedText(color)) {
+        document.execCommand("styleWithCSS", false, true);
+        document.execCommand("hiliteColor", false, color);
+    } else if (command !== "hiliteColor") {
+        document.execCommand(command, false, color);
+    }
+    rememberEditorSelection();
+    saveCurrentPage();
+    markUnsaved();
+}
+
+function formatFont(command, value) {
+    setDrawingTool("text");
+    restoreEditorSelection();
+    document.execCommand(command, false, value);
+    rememberEditorSelection();
+    saveCurrentPage();
+    markUnsaved();
+}
+
+function formatFontSize(size) {
+    formatFont("fontSize", size);
+}
+
+function updateTextObjectPlaceholder(object) {
+    object.dataset.empty = String(object.textContent.length === 0);
+}
+
+function addText() {
+    setDrawingTool("text");
+    const textNode = document.createElement("span");
+    textNode.className = "page-text-content";
+    const textObject = addPageObject(textNode, "text", true);
+    textObject.dataset.empty = "true";
+    textObject.tabIndex = 0;
+    textObject.setAttribute("role", "textbox");
+    textObject.setAttribute("aria-label", "Note text box");
+    textObject.setAttribute("aria-multiline", "true");
+    textObject.style.fontFamily = document.getElementById("fontFamilySelect").value;
+    textObject.style.fontSize = {
+        "2": "13px",
+        "3": "17px",
+        "4": "20px",
+        "5": "26px",
+        "6": "32px"
+    }[document.getElementById("fontSizeSelect").value];
+    textObject.style.color = document.getElementById("textColor").value;
+    textObject.focus();
+    const range = document.createRange();
+    range.selectNodeContents(textObject);
+    range.collapse(false);
+    const selection = window.getSelection();
+    if (selection) {
+        selection.removeAllRanges();
+        selection.addRange(range);
+    }
+    saveCurrentPage();
+    markUnsaved();
+}
+
+function addEmoji(emoji) {
+    setDrawingTool("text");
+    const emojiElement = document.createElement("span");
+    emojiElement.textContent = emoji;
+    emojiElement.style.fontSize = "32px";
+    addPageObject(emojiElement, "emoji", true);
+}
+
+// Insert a simple grid
+function insertGrid() {
+    setDrawingTool("text");
+    const grid = document.createElement("div");
+    grid.style.display = "grid";
+    grid.style.gridTemplateColumns = "repeat(2, 1fr)";
+    grid.style.gap = "10px";
+    ["Cell 1", "Cell 2", "Cell 3", "Cell 4"].forEach(text => {
+        const cell = document.createElement("div");
+        cell.textContent = text;
+        cell.style.border = "1px solid #ccc";
+        cell.style.padding = "15px";
+        cell.style.minHeight = "70px";
+        grid.appendChild(cell);
+    });
+    addPageObject(grid, "grid", true);
+}
+
+// Insert a table
+function insertTable() {
+    setDrawingTool("text");
+    const table = document.createElement("table");
+    table.border = "1";
+    table.style.borderCollapse = "collapse";
+    table.style.width = "100%";
+    [["Heading 1", "Heading 2"], ["Text", "Text"]].forEach(rowValues => {
+        const row = table.insertRow();
+        rowValues.forEach(value => {
+            const cell = row.insertCell();
+            cell.textContent = value;
+            cell.style.padding = "10px";
+        });
+    });
+    addPageObject(table, "table", true);
+}
+
+function insertShape(shapeType) {
+    setDrawingTool("text");
+    const namespace = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(namespace, "svg");
+    const color = document.getElementById("textColor").value;
+    svg.setAttribute("viewBox", "0 0 220 100");
+    svg.setAttribute("width", "220");
+    svg.setAttribute("height", "100");
+    svg.setAttribute("role", "img");
+    svg.setAttribute("aria-label", shapeType + " shape");
+    svg.style.display = "block";
+    svg.style.maxWidth = "100%";
+    svg.style.margin = "12px 0";
+
+    let shape;
+    if (shapeType === "circle") {
+        shape = document.createElementNS(namespace, "circle");
+        shape.setAttribute("cx", "110");
+        shape.setAttribute("cy", "50");
+        shape.setAttribute("r", "38");
+    } else if (shapeType === "line" || shapeType === "arrow") {
+        shape = document.createElementNS(namespace, "line");
+        shape.setAttribute("x1", "12");
+        shape.setAttribute("y1", "50");
+        shape.setAttribute("x2", shapeType === "arrow" ? "195" : "208");
+        shape.setAttribute("y2", "50");
+    } else {
+        shape = document.createElementNS(namespace, "rect");
+        shape.setAttribute("x", "15");
+        shape.setAttribute("y", "12");
+        shape.setAttribute("width", "190");
+        shape.setAttribute("height", "76");
+        shape.setAttribute("rx", "4");
+    }
+
+    shape.setAttribute("fill", "none");
+    shape.setAttribute("stroke", color);
+    shape.setAttribute("stroke-width", "3");
+    if (shapeType === "arrow") {
+        const markerId = "note-arrow-head-" + (++shapeCounter);
+        const arrowHead = document.createElementNS(namespace, "path");
+        arrowHead.setAttribute("d", "M 0 0 L 10 5 L 0 10 z");
+        arrowHead.setAttribute("fill", color);
+        const definitions = document.createElementNS(namespace, "defs");
+        const marker = document.createElementNS(namespace, "marker");
+        marker.setAttribute("id", markerId);
+        marker.setAttribute("markerWidth", "10");
+        marker.setAttribute("markerHeight", "10");
+        marker.setAttribute("refX", "5");
+        marker.setAttribute("refY", "5");
+        marker.setAttribute("orient", "auto");
+        marker.appendChild(arrowHead);
+        definitions.appendChild(marker);
+        svg.appendChild(definitions);
+        shape.setAttribute("marker-end", "url(#" + markerId + ")");
+    }
+    svg.appendChild(shape);
+    addPageObject(svg, "shape", false);
+}
+
+// Insert image
+function insertImage(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    if (!file.type.startsWith("image/")) {
+        alert("Please select an image.");
+        return;
+    }
+
+    setDrawingTool("text");
+    const reader = new FileReader();
+    reader.onload = function() {
+        const image = document.createElement("img");
+        image.src = reader.result;
+        image.alt = file.name;
+        image.style.maxWidth = "100%";
+        image.style.display = "block";
+        addPageObject(image, "image", false);
+    };
+    reader.readAsDataURL(file);
+    event.target.value = "";
+}
+
+function updatePageControls() {
+    document.getElementById("pageIndicator").textContent =
+        "Page " + (currentPage + 1) + " of " + notePages.length;
+    document.getElementById("previousPageButton").disabled = currentPage === 0;
+    document.getElementById("nextPageButton").disabled =
+        currentPage === notePages.length - 1;
+}
+
+function saveCurrentPage() {
+    const content = document.getElementById("noteContent").cloneNode(true);
+    content.querySelectorAll(".selected-object").forEach(object => {
+        object.classList.remove("selected-object");
+    });
+    notePages[currentPage] = content.innerHTML;
+}
+
+function setSaveState(saved) {
+    const saveButton = document.getElementById("saveButton");
+    const saveStatus = document.getElementById("saveStatus");
+
+    saveButton.classList.toggle("is-saved", saved);
+    saveButton.classList.toggle("is-unsaved", !saved);
+    saveButton.title = "Save note";
+    saveStatus.textContent = saved ? "Saved" : "Unsaved changes";
+}
+
+function markUnsaved() {
+    clearSaveError();
+    setSaveState(false);
+}
+
+function changePage(offset) {
+    saveCurrentPage();
+    const nextPage = currentPage + offset;
+    if (nextPage < 0 || nextPage >= notePages.length) {
+        return;
+    }
+
+    selectPageObject(null);
+    savedEditorRange = null;
+    currentPage = nextPage;
+    document.getElementById("noteContent").innerHTML = notePages[currentPage];
+    updatePageControls();
+    renderPageDrawings();
+}
+
+function addPage() {
+    saveCurrentPage();
+    notePages.push("");
+    noteDrawings.push([]);
+    currentPage = notePages.length - 1;
+    selectPageObject(null);
+    savedEditorRange = null;
+    document.getElementById("noteContent").innerHTML = "";
+    updatePageControls();
+    renderPageDrawings();
+    setDrawingTool("text");
+    markUnsaved();
+    document.getElementById("noteContent").focus();
+}
+
+function confirmExit() {
+    const dialog = document.getElementById("exitDialog");
+    const message = document.getElementById("exitDialogMessage");
+    const hasUnsavedChanges = document.getElementById("saveButton")
+        .classList.contains("is-unsaved");
+
+    message.textContent = hasUnsavedChanges
+        ? "You have unsaved changes. If you quit now, they will be lost."
+        : "Are you sure you want to leave this note?";
+
+    if (!dialog.open) {
+        dialog.showModal();
+        dialog.querySelector(".exit-stay-btn").focus();
+    }
+}
+
+function cancelExit() {
+    document.getElementById("exitDialog").close();
+}
+
+function exitToHome() {
+    window.location.href = "home.html";
+}
+
+document.getElementById("noteTitle").addEventListener("input", markUnsaved);
+const noteContent = document.getElementById("noteContent");
+noteContent.querySelectorAll(".text-page-object").forEach(updateTextObjectPlaceholder);
+noteContent.addEventListener("input", function () {
+    noteContent.querySelectorAll(".text-page-object").forEach(updateTextObjectPlaceholder);
+    saveCurrentPage();
+    markUnsaved();
+});
+noteContent.addEventListener("pointerdown", startPageObjectMove);
+noteContent.addEventListener("pointerdown", startPageObjectResize);
+noteContent.addEventListener("pointermove", movePageObject);
+noteContent.addEventListener("pointerup", finishPageObjectMove);
+noteContent.addEventListener("pointerup", finishPageObjectResize);
+noteContent.addEventListener("pointercancel", finishPageObjectMove);
+noteContent.addEventListener("pointercancel", finishPageObjectResize);
+noteContent.addEventListener("click", function (event) {
+    const object = event.target.closest(".page-object");
+    selectPageObject(object && noteContent.contains(object) ? object : null);
+});
+noteContent.addEventListener("mouseup", rememberEditorSelection);
+noteContent.addEventListener("keyup", rememberEditorSelection);
+document.addEventListener("selectionchange", rememberEditorSelection);
+const inkCanvas = document.getElementById("inkCanvas");
+inkCanvas.addEventListener("pointerdown", startInkStroke);
+inkCanvas.addEventListener("pointermove", continueInkStroke);
+inkCanvas.addEventListener("pointerup", finishInkStroke);
+inkCanvas.addEventListener("pointercancel", finishInkStroke);
+window.addEventListener("resize", resizeInkCanvas);
+if (typeof ResizeObserver !== "undefined") {
+    new ResizeObserver(resizeInkCanvas).observe(document.getElementById("paperSheet"));
+}
+
+// Save note in browser
+function saveNote() {
+    const title = document.getElementById("noteTitle").value.trim();
+    saveCurrentPage();
+
+    if (!title) {
+        setSaveState(false);
+        showSaveError("Enter a note title before saving.");
+        return;
+    }
+
+    try {
+        const notes = JSON.parse(localStorage.getItem("studyBloomNotes") || "[]");
+        if (!Array.isArray(notes)) {
+            throw new Error("Saved notes have an invalid format.");
+        }
+
+        const normalizedTitle = title.toLowerCase();
+        const originalIndex = originalTitle
+            ? notes.findIndex(note => note && note.title === originalTitle)
+            : -1;
+        const duplicateIndex = notes.findIndex(note =>
+            note && typeof note.title === "string" &&
+            note.title.trim().toLowerCase() === normalizedTitle
+        );
+
+        if (duplicateIndex >= 0 && duplicateIndex !== originalIndex) {
+            setSaveState(false);
+            showSaveError("A note with this name already exists.");
+            return;
+        }
+
+        const note = {
+            title,
+            content: notePages[0] || "",
+            pages: notePages,
+            drawings: noteDrawings,
+            pageSettings: { ...pageSettings },
+            currentPage,
+            updated: new Date().toLocaleString()
+        };
+
+        if (originalIndex >= 0) {
+            notes.splice(originalIndex, 1);
+        }
+        notes.push(note);
+
+        localStorage.setItem("studyBloomNotes", JSON.stringify(notes));
+        originalTitle = title;
+        openedExistingNote = true;
+        window.history.replaceState(null, "", "note.html?title=" + encodeURIComponent(title));
+        clearSaveError();
+        document.getElementById("saveStatus").textContent = "Saved ✓";
+        setSaveState(true);
+    } catch (storageError) {
+        console.error("Unable to save the note.", storageError);
+        setSaveState(false);
+        showSaveError("Could not save the note. Please try again.");
+    }
+}
+
+// AI chat interface
+function sendMessage() {
+    const input = document.getElementById("aiInput");
+    const messages = document.getElementById("aiMessages");
+    const question = input.value.trim();
+
+    if (!question) return;
+
+    const userMessage = document.createElement("div");
+    userMessage.className = "ai-message user-message";
+    userMessage.textContent = question;
+    messages.appendChild(userMessage);
+
+    const reply = document.createElement("div");
+    reply.className = "ai-message";
+    reply.textContent = "Your AI chat interface is ready! Connect an AI API to generate real answers. 🤖";
+    messages.appendChild(reply);
+
+    input.value = "";
+    messages.scrollTop = messages.scrollHeight;
+}
+</script>
+
+</body>
+</html>

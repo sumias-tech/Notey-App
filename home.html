@@ -1,0 +1,182 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notey - Your Study Space</title>
+    <link rel="stylesheet" href="home.css">
+</head>
+<body>
+
+    <div class="app">
+
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <h2 class="logo">🌸 Notey </h2>
+
+            <nav>
+                <a href="#" class="active">🏠 Home</a>
+                <a href="#">📝 My Notes</a>
+                <a href="#">🤖 AI Assistant</a>
+                <a href="#">📂 Documents</a>
+            </nav>
+
+            <div class="sidebar-bottom">
+                <a href="#">⚙️ Settings</a>
+                <a href="#">💌 Help & Support</a>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+
+            
+            <header class="topbar">
+                <div>
+                    <h2>Hello, Student! 👋</h2>
+                    <p>Your little space to learn and grow 🌱</p>
+                </div>
+
+                <div class="profile">
+                    
+                    <div class="top-actions">
+                        <button class="theme-button" onclick="toggleThemeMenu()">
+                            🎨 Customize Theme
+                        </button>
+
+                        <div class="theme-menu" id="themeMenu">
+                            <button onclick="changeTheme('pastel')">🌷 Pastel</button>
+                            <button onclick="changeTheme('professional')">💼 Professional</button>
+                            <button onclick="changeTheme('dark')">🌙 Dark</button>
+                        </div>
+                    </div>
+
+
+                    <button class="notification">🔔</button>
+                    <div class="avatar">🌷</div>
+                </div>
+            </header>
+
+            <!-- Welcome Banner -->
+            <section class="welcome">
+                <div>
+                    <h1>Make today a beautiful learning day! ✨</h1>
+                    <p>Learn something new. Create amazing notes. Reach your goals.</p>
+                    <button class="primary-btn" onclick="openNotes()">
+                        + Create New Note
+                    </button>
+                </div>
+                <div class="welcome-emoji">📚🌈</div>
+            </section>
+
+            <!-- Quick Actions -->
+            <section class="section">
+                <h2>What would you like to do? 💗</h2>
+
+                <div class="action-grid">
+
+                    <div class="action-card pink" onclick="openNotes()">
+                        <span>📝</span>
+                        <h3>Create Notes</h3>
+                        <p>Write and decorate your notes</p>
+                    </div>
+
+                    <div class="action-card purple">
+                        <span>🤖</span>
+                        <h3>Ask AI</h3>
+                        <p>Get answers to your doubts</p>
+                    </div>
+
+                    <div class="action-card green">
+                        <span>🎙️</span>
+                        <h3>Voice Notes</h3>
+                        <p>Convert speech into notes</p>
+                    </div>
+
+                    <div class="action-card yellow">
+                        <span>📄</span>
+                        <h3>Upload PDF</h3>
+                        <p>Study from your documents</p>
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- Notebooks -->
+
+<!-- Create Note Popup -->
+<div class="popup-overlay" id="notePopup">
+    <div class="popup-box">
+        <button class="close-popup" onclick="closeNotePopup()">×</button>
+
+        <div class="popup-emoji">📝</div>
+        <h2>My Notes</h2>
+        <p>Choose a recent note to continue, or create a new one.</p>
+
+        <div class="popup-recent-notes">
+            <h3>Recent notes</h3>
+            <p class="popup-empty" id="existingNotesEmpty">No saved notes yet.</p>
+            <div class="existing-note-list" id="existingNotesList"></div>
+        </div>
+
+        <div class="popup-new-note">
+            <h3>Create a new note</h3>
+        <input type="text" id="newNoteName"
+               placeholder="Enter note name..."
+               aria-describedby="noteNameError"
+               aria-invalid="false">
+        <p class="popup-error" id="noteNameError" role="alert" aria-live="polite"></p>
+        </div>
+
+        <div class="popup-buttons">
+            <button class="cancel-btn" onclick="closeNotePopup()">
+                Cancel
+            </button>
+
+            <button class="create-btn" onclick="createNote()">
+                Create New Note ✨
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Recently Created Notes -->
+<section class="section">
+    <div class="section-heading">
+        <h2>Recently Notes 📝</h2>
+        <a href="#">View All →</a>
+    </div>
+
+    <p class="recent-notes-empty" id="recentNotesEmpty">Your saved notes will appear here.</p>
+    <div class="notebook-grid" id="recentNotesGrid"></div>
+</section>
+            <!-- AI Study Buddy -->
+            <section class="ai-card">
+                <div>
+                    <h2>Meet your AI Study Buddy 🤖</h2>
+                    <p>Confused about a topic? Ask anything and learn at your own pace.</p>
+                    <button class="ai-btn">Start Learning →</button>
+                </div>
+                <div class="ai-emoji">🌟</div>
+            </section>
+
+            <footer>
+                Made with 💗 for curious minds
+            </footer>
+
+        </main>
+    </div>
+
+    <!-- Mobile Navigation -->
+    <nav class="mobile-nav">
+        <a href="#" class="active">🏠<small>Home</small></a>
+        <a href="#" onclick="openNotes()">📝<small>Notes</small></a>
+        <a href="#">🤖<small>AI</small></a>
+        <a href="#">📚<small>Tests</small></a>
+        <a href="#">👤<small>Profile</small></a>
+    </nav>
+
+    <script src="home.js"></script>
+</body>
+</html>
